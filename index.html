@@ -46,13 +46,13 @@ audio {
         <div>
             <label for="inputVolume">Volume</label>
             <input type="range" id="inputVolume" min="0" max="150" step="1" value="100">
-            <output id="outputVolume" for="inputVolume">100 %</output>
+            <output id="outputVolume" for="inputVolume">100%</output>
         </div>
 
         <div>
             <label for="inputSpeed">Speed</label>
             <input type="range" id="inputSpeed" min="30" max="120" step="5" value="100">
-            <output id="outputSpeed" for="inputSpeed">100 %</output>
+            <output id="outputSpeed" for="inputSpeed">100%</output>
         </div>
 
         <div>
@@ -109,6 +109,9 @@ function fileLoaded() {
 
     // volume
     gainNode = audioCtx.createGain();
+    // take value from GUI - maybe user turned volume down before playing
+    // and no, there's no need to copy this in playPause() - I checked
+    volumeChanged();
 
     // audio chain
     audioSourceNode.connect(gainNode).connect(audioCtx.destination);
@@ -144,7 +147,7 @@ function playPause(){
 }
 
 // handle volume change
-function inputChanged(){
+function volumeChanged(){
 
     // set state value
     playbackVolume = inputVolume.value;
@@ -178,7 +181,7 @@ function setup() {
     });
 
     inputVolume.addEventListener("input", function(){
-        inputChanged();
+        volumeChanged();
     });
     inputVolume.addEventListener("dblclick", function(){
         // double click to reset
