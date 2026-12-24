@@ -26,11 +26,14 @@ body {
     margin: 0;
 }
 
-label, input, output, button {
+label, input, output {
     display: block;
 }
 audio {
     /* display: none; */
+}
+#inputFile {
+    display: none;
 }
 </style>
     </head>
@@ -56,10 +59,10 @@ audio {
         </div>
 
         <div>
-            <label for="inputFile">Load file</label>
+            <button id="buttonUpload">Load file</button>
+
             <input type="file" id="inputFile">
 
-            <label for="outputFile">Loaded file</label>
             <output id="outputFile" for="inputFile"></output>
 
             <audio id="audioFile"></audio>
@@ -78,7 +81,7 @@ let isPlaying = false;
 let playbackVolume = 100;
 
 // GUI element variables
-let buttonPlay, inputFile, outputFile;
+let buttonPlay, inputFile, outputFile, buttonUpload;
 let audioFile;
 let inputVolume, outputVolume;
 
@@ -88,6 +91,11 @@ function fileLoaded() {
     console.log("fileLoaded()");
 
     // @todo - clean up everything from previous?
+
+    // playback stops if new file is loaded
+    if (isPlaying) {
+        playPause();
+    }
 
     // set state variable
     isLoaded = true;
@@ -165,6 +173,7 @@ function setup() {
 
     // elements...
     buttonPlay = document.getElementById("buttonPlay");
+    buttonUpload = document.getElementById("buttonUpload");
     inputFile = document.getElementById("inputFile");
     outputFile = document.getElementById("outputFile");
     audioFile = document.getElementById("audioFile");
@@ -178,6 +187,9 @@ function setup() {
 
     inputFile.addEventListener("change", function(){
         fileLoaded();
+    });
+    buttonUpload.addEventListener("click", function(){
+        inputFile.click();
     });
 
     inputVolume.addEventListener("input", function(){
