@@ -6,12 +6,170 @@
         <meta name="viewport" content="width=device-width">
         <title>Transcriber</title>
         <meta name="description" content="Music Transcriber & Trainer">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background-color: #eee;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', 'Liberation Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    font-size: 16px;
+    color: #333;
+    line-height: 1.4;
+    /* font stack from Bootstrap, rest from http://bettermotherfuckingwebsite.com/ */
+}
+
+body {
+    margin: 0;
+}
+
+label, input, output, button {
+    display: block;
+}
+audio {
+    /* display: none; */
+}
+</style>
     </head>
 
     <body>
 
         <h1>Transcriber</h1>
 
+        <div>
+            <button id="buttonPlay">Play</button>
+        </div>
+
+        <div>
+            <label for="inputFile">Load file</label>
+            <input type="file" id="inputFile">
+
+            <label for="outputFile">Loaded file</label>
+            <output id="outputFile" for="inputFile"></output>
+
+            <audio id="audioFile"></audio>
+        </div>
+
+<script>
+
+// audio variables
+let audioFileObject = null;
+let audioCtx;
+
+// state variables
+let isLoaded = false;
+let isPlaying = false;
+
+// GUI element variables
+let buttonPlay, inputFile, outputFile;
+let audioFile;
+
+
+// handle loading (opening) of audio file
+function fileLoaded() {
+    console.log("fileLoaded()");
+
+    // @todo - clean up everything from previous?
+
+    // set state variable
+    isLoaded = true;
+
+    // get file
+    audioFileObject = inputFile.files[0];
+
+    // display filename
+    outputFile.value = audioFileObject.name;
+
+    // load file in audio element
+    audioFile.src = URL.createObjectURL(audioFileObject);
+
+    // create context
+    audioCtx = new AudioContext();
+
+    audioFile.controls = true; // @todo remove
+    let track = audioCtx.createMediaElementSource(audioFile);
+
+    // nav troksnis :(
+    track.connect(audioCtx.destination);
+
+}
+
+// handle clicks on play/pause button
+// @todo - add spacebar
+function playPause(){
+    console.log("playPause()");
+
+    if (!isLoaded) {
+        return false;
+    }
+
+    // Check if context is in suspended state (autoplay policy)
+    if (audioCtx.state === "suspended") {
+        isPlaying = true;
+        buttonPlay.innerText = "Pause";
+        audioCtx.resume();
+    }
+
+    // play/pause
+    if (!isPlaying) {
+        audioFile.play();
+        isPlaying = true;
+        buttonPlay.innerText = "Pause";
+    } else if (isPlaying) {
+        audioFile.pause();
+        isPlaying = false;
+        buttonPlay.innerText = "Play";
+    }
+}
+
+// set up GUI elements and their functions
+function setup() {
+    console.log("setup()");
+
+    // elements...
+    buttonPlay = document.getElementById("buttonPlay");
+    inputFile = document.getElementById("inputFile");
+    outputFile = document.getElementById("outputFile");
+    audioFile = document.getElementById("audioFile");
+
+    // ... and their functions
+    buttonPlay.addEventListener("click", function(){
+        playPause();
+    });
+
+    inputFile.addEventListener("change", function(){
+        fileLoaded();
+    });
+
+    audioFile.addEventListener("ended", function(){
+        isPlaying = false;
+        buttonPlay.innerText = "Play";
+    });
+    audioFile.addEventListener("pause", function(){
+        isPlaying = false;
+        buttonPlay.innerText = "Play";
+    });
+    audioFile.addEventListener("play", function(){
+        isPlaying = true;
+        buttonPlay.innerText = "Pause";
+    });
+}
+
+// call setup
+document.addEventListener("DOMContentLoaded", function(){
+    setup();
+});
+
+</script>
+
+
+    <!--
+        tutorials used:
+        - https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API
+    -->
     </body>
 
 </html>
