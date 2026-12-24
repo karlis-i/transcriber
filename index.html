@@ -44,6 +44,18 @@ audio {
         </div>
 
         <div>
+            <label for="inputVolume">Volume</label>
+            <input type="range" id="inputVolume" min="0" max="150" step="1" value="100">
+            <output id="outputVolume" for="inputVolume">100 %</output>
+        </div>
+
+        <div>
+            <label for="inputSpeed">Speed</label>
+            <input type="range" id="inputSpeed" min="30" max="120" step="5" value="100">
+            <output id="outputSpeed" for="inputSpeed">100 %</output>
+        </div>
+
+        <div>
             <label for="inputFile">Load file</label>
             <input type="file" id="inputFile">
 
@@ -58,14 +70,17 @@ audio {
 // audio variables
 let audioFileObject = null;
 let audioCtx;
+let gainNode;
 
 // state variables
 let isLoaded = false;
 let isPlaying = false;
+let playbackVolume = 100;
 
 // GUI element variables
 let buttonPlay, inputFile, outputFile;
 let audioFile;
+let inputVolume, outputVolume;
 
 
 // handle loading (opening) of audio file
@@ -90,10 +105,13 @@ function fileLoaded() {
     audioCtx = new AudioContext();
 
     audioFile.controls = true; // @todo remove
-    let track = audioCtx.createMediaElementSource(audioFile);
+    let audioSourceNode = audioCtx.createMediaElementSource(audioFile);
 
-    // nav troksnis :(
-    track.connect(audioCtx.destination);
+    // volume
+    gainNode = audioCtx.createGain();
+
+    // audio chain
+    audioSourceNode.connect(gainNode).connect(audioCtx.destination);
 
 }
 
@@ -125,6 +143,19 @@ function playPause(){
     }
 }
 
+// handle volume change
+function inputChanged(){
+
+    // set state value
+    playbackVolume = inputVolume.value;
+
+    // set audio volume
+    gainNode.gain.value = playbackVolume / 100;
+
+    // display volume in interface
+    outputVolume.value = "" + playbackVolume + "%";
+}
+
 // set up GUI elements and their functions
 function setup() {
     console.log("setup()");
@@ -134,6 +165,8 @@ function setup() {
     inputFile = document.getElementById("inputFile");
     outputFile = document.getElementById("outputFile");
     audioFile = document.getElementById("audioFile");
+    inputVolume = document.getElementById("inputVolume");
+    outputVolume = document.getElementById("outputVolume");
 
     // ... and their functions
     buttonPlay.addEventListener("click", function(){
@@ -142,6 +175,15 @@ function setup() {
 
     inputFile.addEventListener("change", function(){
         fileLoaded();
+    });
+
+    inputVolume.addEventListener("input", function(){
+        inputChanged();
+    });
+    inputVolume.addEventListener("dblclick", function(){
+        // double click to reset
+        inputVolume.value = 100;
+        inputVolume.dispatchEvent(new Event("input"));
     });
 
     audioFile.addEventListener("ended", function(){
